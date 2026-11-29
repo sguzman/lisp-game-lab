@@ -332,3 +332,7 @@ Stop the continuation campaign here. No further pull, implementation, experiment
 ## Graphics campaign — G02 retry
 
 Graphics run 46308173083 and regression 46308173044 failed at source style checks (unmatched parenthesis in G02); distribution 46308173040 passed. Corrected nesting, duplicate foreign declaration and float coercion, restored G01-compatible shader loading, and reset retained sphere shader before unloading. G02 rendering remains unverified. Next: CI and capture inspection.
+
+## G02 verification
+
+Commit 71040f8: graphics 46312602582, regression 46312602464 and distribution 46312602579 all passed. Artifact 15330023652 contains three PNGs, manifest and log. Frame 120 visually inspected: six differently colored spheres with distinct highlights, pedestals, grid and readable HUD. Limitations: small subjects, labels not aligned with spheres, stylized rather than physically based shading. G02 functional baseline verified; next G03 Light and Shadow Cathedral. Hardware GPU remains unverified.
