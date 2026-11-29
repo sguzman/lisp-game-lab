@@ -4,7 +4,7 @@ A reproducible Common Lisp / SBCL / Raylib laboratory for interactive game devel
 
 ## Active campaign: autonomous 3D graphics
 
-The original interactive experiments are complete and retained as a baseline. The new [graphics showcase roadmap](docs/graphics-roadmap.md) prioritizes cinematic self-running demos, scripted cameras, deterministic capture and CI artifacts, with no required player input. The first milestone is the capture harness; no new 3D demos are claimed yet.
+The original interactive experiments are complete and retained as a baseline. The new [graphics showcase roadmap](docs/graphics-roadmap.md) prioritizes cinematic self-running demos, scripted cameras, deterministic capture and CI artifacts, with no required player input. The first milestone is the capture harness (G00); initial implementation awaits CI verification. Run `nix develop -c make showcase` for a bounded autonomous calibration scene, or `make showcase-smoke` inside the development shell for 60 uncapped frames. Captures and the manifest are written to `build/showcase/g00/`. On the previously verified Linux software path use `nix develop .#ci -c env XDG_SESSION_TYPE=x11 make showcase`. G00 is a calibration fixture, not the polished G01 demo.
 
 ## Original laboratory commands
 

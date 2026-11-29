@@ -21,3 +21,7 @@ The pinned fosskers source vendors Raylib 5.5. Its SBCL loader expects two libra
 ## Decision after trial
 
 Keep the small baseline adapter for the present experiments. The upstream binding is a viable Linux candidate, but the missing macOS loader and lack of an exported scaled-texture draw API in the inspected source mean migration would still need platform and rendering work. Keep its trial isolated and revisit adoption when the object/audio experiments require a broader API. Do not duplicate its entire API or change dependencies merely to replace the now-working baseline. No performance ranking is justified by this smoke test.
+
+## Campaign 2 capture decision (2026-11-29)
+
+The existing successful narrow native-binding trial and its limitations remain applicable. For G00 choose a separate minimal SB-ALIEN ABI shim: six-component camera, cube, offscreen target, text, capture, and window lifetime. This avoids altering the original ABI 6, changing the lockfile, or requiring a broader dependency graph before basic capture works. Raylib itself implements GPU operations; Lisp owns scene policy. PNG round-trip validation is adapter I/O. Reassess established binding coverage before adding shader/model/instancing families; do not turn the new shim into an unrestricted duplicate of Raylib. This decision is not a measured performance comparison.

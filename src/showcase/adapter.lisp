@@ -1,0 +1,52 @@
+(defpackage #:lab.showcase.adapter
+  (:use #:cl)
+  (:export #:load-bridge #:open-window #:close-window #:should-close
+           #:begin-frame #:camera #:cube #:end-3d #:draw-text
+           #:end-frame #:capture))
+(in-package #:lab.showcase.adapter)
+
+(sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
+(sb-alien:define-alien-routine ("showcase_open" %open) sb-alien:int
+  (width sb-alien:int) (height sb-alien:int) (title sb-alien:c-string)
+  (fps sb-alien:int))
+(sb-alien:define-alien-routine ("showcase_close" close-window) sb-alien:void)
+(sb-alien:define-alien-routine ("showcase_should_close" should-close) sb-alien:int)
+(sb-alien:define-alien-routine ("showcase_begin" begin-frame) sb-alien:void
+  (r sb-alien:int) (g sb-alien:int) (b sb-alien:int))
+(sb-alien:define-alien-routine ("showcase_camera" %camera) sb-alien:void
+  (x sb-alien:float) (y sb-alien:float) (z sb-alien:float)
+  (tx sb-alien:float) (ty sb-alien:float) (tz sb-alien:float)
+  (fov sb-alien:float))
+(sb-alien:define-alien-routine ("showcase_cube" %cube) sb-alien:void
+  (x sb-alien:float) (y sb-alien:float) (z sb-alien:float)
+  (w sb-alien:float) (h sb-alien:float) (d sb-alien:float)
+  (r sb-alien:int) (g sb-alien:int) (b sb-alien:int))
+(sb-alien:define-alien-routine ("showcase_end_3d" end-3d) sb-alien:void)
+(sb-alien:define-alien-routine ("showcase_text" draw-text) sb-alien:void
+  (label sb-alien:c-string) (x sb-alien:int) (y sb-alien:int)
+  (size sb-alien:int) (r sb-alien:int) (g sb-alien:int) (b sb-alien:int))
+(sb-alien:define-alien-routine ("showcase_end" end-frame) sb-alien:void)
+(sb-alien:define-alien-routine ("showcase_capture" %capture) sb-alien:int
+  (path sb-alien:c-string))
+
+(defun load-bridge (path)
+  (sb-alien:load-shared-object (truename path))
+  (assert (= 1 (abi))))
+
+(defun open-window (width height title fps)
+  (unless (= 1 (%open width height title fps))
+    (error "Showcase window or render target failed to initialize.")))
+
+(defun camera (position target fov)
+  (apply #'%camera (mapcar (lambda (n) (coerce n 'single-float))
+                            (append position target (list fov)))))
+
+(defun cube (position dimensions color)
+  (apply #'%cube
+         (append (mapcar (lambda (n) (coerce n 'single-float))
+                         (append position dimensions))
+                 color)))
+
+(defun capture (path)
+  (unless (= 1 (%capture (namestring path)))
+    (error "Capture failed decode, size or pixel sanity checks: ~A" path)))

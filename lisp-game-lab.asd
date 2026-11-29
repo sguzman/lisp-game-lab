@@ -115,3 +115,14 @@
   :serial t
   :components ((:file "experiments/10-release/package")
                (:file "experiments/10-release/main")))
+
+(asdf:defsystem "lisp-game-lab/showcase-core"
+  :description "Deterministic graphics capture policy"
+  :components ((:file "src/showcase/core")))
+
+(asdf:defsystem "lisp-game-lab/showcase"
+  :description "Autonomous graphics showcase capture runner"
+  :depends-on ("lisp-game-lab/showcase-core" "lisp-game-lab/raylib")
+  :serial t
+  :components ((:file "src/showcase/adapter")
+               (:file "experiments/G00-capture/main")))

@@ -105,3 +105,20 @@ release: native
 
 clean:
 	rm -rf $(BUILD)
+
+# Separate showcase ABI; the original experiments keep their native bridge.
+SHOWCASE_SHIM := $(subst lab-raylib,showcase-raylib,$(SHIM))
+
+.PHONY: showcase showcase-smoke showcase-test
+$(SHOWCASE_SHIM): native/showcase-bridge.c
+	mkdir -p $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -Werror -fPIC $(SHARED) -o $@ $< $$(pkg-config --cflags --libs raylib) $(LDFLAGS)
+
+showcase-test:
+	$(SBCL) --noinform --non-interactive --load scripts/showcase-test.lisp
+
+showcase: $(SHOWCASE_SHIM)
+	LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
+
+showcase-smoke: $(SHOWCASE_SHIM)
+	LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" LAB_FRAMES=60 LAB_WIDTH=640 LAB_HEIGHT=360 LAB_UNCAPPED=1 $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
