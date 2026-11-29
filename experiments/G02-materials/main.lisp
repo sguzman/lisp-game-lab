@@ -14,7 +14,7 @@
 
 (defun render-scene (frame materials shader)
  (let* ((time (lab.showcase.core:frame-time frame))
-        (angle (+ 0.5d0 (* 0.16d0 time)))
+        (angle (+ 1.35d0 (* 0.08d0 time)))
         (camera (list (* 22d0 (cos angle)) 11d0 (* 22d0 (sin angle)))))
   (lab.showcase.adapter:begin-frame 9 12 23)
   (unwind-protect
@@ -38,7 +38,7 @@
                  (getf material :metallic) (getf material :roughness)
                  (first color) (second color) (third color)
                  (first camera) (second camera) (third camera))
-               (lab.showcase.adapter:sphere shader x (+ 1.55 bob) 0 1.02))
+               (lab.showcase.adapter:sphere shader x (+ 1.55 bob) 0 1.02)))
      (lab.showcase.adapter:end-3d))
     (lab.showcase.adapter:draw-text "02 / MATERIAL ATELIER" 22 20 24 235 240 255)
     (lab.showcase.adapter:draw-text "METALLIC   ROUGHNESS   SPECULAR RESPONSE" 22 49 13 130 153 195)

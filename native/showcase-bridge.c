@@ -5,6 +5,7 @@
 /* Separate ABI: primitive graphics operations only, no scene policy. */
 static RenderTexture2D target;
 static Model material_sphere;
+static Shader material_default_shader;
 static int material_sphere_ready = 0;
 
 int showcase_abi(void) { return 4; }
@@ -23,6 +24,7 @@ int showcase_open(int width, int height, const char *title, int fps) {
         CloseWindow();
         return 0;
     }
+    material_default_shader = material_sphere.materials[0].shader;
     material_sphere_ready = 1;
     SetTargetFPS(fps);
     return 1;
@@ -123,10 +125,7 @@ void *showcase_load_shader(const char *vertex, const char *fragment) {
     Shader shader = LoadShader(vertex, fragment);
     if (!IsShaderValid(shader)) return NULL;
     int time_location = GetShaderLocation(shader, "sceneTime");
-    if (time_location < 0 || GetShaderLocation(shader, "materialMetallic") < 0 ||
-        GetShaderLocation(shader, "materialRoughness") < 0 ||
-        GetShaderLocation(shader, "materialColor") < 0 ||
-        GetShaderLocation(shader, "cameraPosition") < 0) {
+    if (time_location < 0) {
         UnloadShader(shader);
         return NULL;
     }
@@ -146,6 +145,8 @@ void *showcase_load_shader(const char *vertex, const char *fragment) {
 
 void showcase_unload_shader(void *ptr) {
     ShowcaseShader *handle = ptr;
+    if (material_sphere_ready && material_sphere.materials[0].shader.id == handle->shader.id)
+        material_sphere.materials[0].shader = material_default_shader;
     UnloadShader(handle->shader);
     free(handle);
 }

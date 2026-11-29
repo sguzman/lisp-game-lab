@@ -328,3 +328,7 @@ User responded "done" to the single combined playable release QA and supplied th
 All ten approved experiments are complete under the documented laboratory scope. See [conclusions](conclusions.md) for the decision, supporting evidence and limitations. The final acceptance commit is documentation-only; runtime code last changed at `f91e909`. Regression CI 45718401081 and distribution CI 45718400937 passed their required gates. macOS graphical launch failed NSGL 65545; Windows hardware-driver launch failed WGL 65542, software rendering passed. User Linux hardware acceleration remains unverified. These limits are not erased by the successful native executable checks.
 
 Stop the continuation campaign here. No further pull, implementation, experiments or human action required. Production For Keeps architecture/language selection remains the user's decision and is outside this laboratory's authorization.
+
+## Graphics campaign — G02 retry
+
+Graphics run 46308173083 and regression 46308173044 failed at source style checks (unmatched parenthesis in G02); distribution 46308173040 passed. Corrected nesting, duplicate foreign declaration and float coercion, restored G01-compatible shader loading, and reset retained sphere shader before unloading. G02 rendering remains unverified. Next: CI and capture inspection.

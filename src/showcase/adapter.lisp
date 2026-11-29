@@ -71,16 +71,20 @@
 (defun begin-shader (handle time)
   (%begin-shader handle (coerce time 'single-float)))
 
-(sb-alien:define-alien-routine ("showcase_material" material) sb-alien:void
+(sb-alien:define-alien-routine ("showcase_material" %material) sb-alien:void
  (handle sb-alien:system-area-pointer) (metallic sb-alien:float) (roughness sb-alien:float)
  (r sb-alien:float) (g sb-alien:float) (b sb-alien:float)
  (cx sb-alien:float) (cy sb-alien:float) (cz sb-alien:float))
-(sb-alien:define-alien-routine ("showcase_sphere" sphere) sb-alien:void
- (x sb-alien:float) (y sb-alien:float) (z sb-alien:float)
- (radius sb-alien:float) (rings sb-alien:int) (slices sb-alien:int))
 
-(sb-alien:define-alien-routine ("showcase_shader_time" shader-time) sb-alien:void
+(sb-alien:define-alien-routine ("showcase_shader_time" %shader-time) sb-alien:void
  (handle sb-alien:system-area-pointer) (time sb-alien:float))
-(sb-alien:define-alien-routine ("showcase_sphere" sphere) sb-alien:void
+(sb-alien:define-alien-routine ("showcase_sphere" %sphere) sb-alien:void
  (handle sb-alien:system-area-pointer)
  (x sb-alien:float) (y sb-alien:float) (z sb-alien:float) (radius sb-alien:float))
+
+(defun shader-time (handle time)
+  (%shader-time handle (coerce time 'single-float)))
+(defun material (handle &rest values)
+  (apply #'%material handle (mapcar (lambda (n) (coerce n 'single-float)) values)))
+(defun sphere (handle &rest values)
+  (apply #'%sphere handle (mapcar (lambda (n) (coerce n 'single-float)) values)))
