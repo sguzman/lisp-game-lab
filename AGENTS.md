@@ -15,3 +15,7 @@ This repository is a standalone Common Lisp game-development laboratory. Follow 
 - For human QA, explicitly state whether a pull is required and provide the exact command. Prefer text confirmation over screenshots/log uploads when the user's connection is constrained.
 
 - Minimize human QA: automate deterministic behavior, migration, rejection and cleanup in CI. Reserve brief batched human checks for actual gameplay feel, audible output or otherwise inaccessible host behavior. Do not repeat automated gates manually merely for completeness.
+
+## Campaign 2 override (2026-11-29)
+
+Follow docs/graphics-roadmap.md for the active campaign. All new showcase demos must run without user input, support bounded deterministic capture, and generate CI evidence. No repeated manual input sequences, multi-terminal QA or requests to manually reproduce automated gates. Prefer batched inspection of rendered artifacts; preserve the original experiments as regressions. Keep visual quality and honest renderer/backend reporting explicit. Do not automate interactions with ChatGPT or require such automation for lab work.

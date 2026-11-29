@@ -19,4 +19,4 @@ Proceed in order unless a dependency forces a documented change. See [current st
 
 ## Closure
 
-All ten experiments accepted on 2026-11-25, with platform limitations recorded in [conclusions](conclusions.md). No approved experiments remain. New work requires a new scope.
+All ten experiments accepted on 2026-11-25, with platform limitations recorded in [conclusions](conclusions.md). No approved experiments remain. Campaign 2 was authorized on 2026-11-29; see [autonomous graphics roadmap](graphics-roadmap.md) for the active scope. The original campaign remains closed.

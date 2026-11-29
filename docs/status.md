@@ -1,5 +1,11 @@
 # Current state
 
+## Active campaign — autonomous graphics (2026-11-29)
+
+User redirected the lab toward polished, self-running 3D demos with no mandatory input. Campaign 1 is complete and retained below as historical evidence. Campaign 2 roadmap: [graphics showcase](graphics-roadmap.md). G00 (capture harness) is the first unfinished milestone; implementation, new CI execution and rendered visual evidence are not yet available. No manual QA requested. Keep the existing Nix lock and software-rendering CI path; hardware acceleration remains unverified. The old stop instructions and local QA commands below refer only to campaign 1.
+
+## Campaign 1 — historical record
+
 Completed: experiment 01 (foundation, with software-rendering development path).
 Completed: experiment 02 (rendering).
 Completed: experiment 03 (live code).

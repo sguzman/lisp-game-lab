@@ -2,7 +2,11 @@
 
 A reproducible Common Lisp / SBCL / Raylib laboratory for interactive game development and scalable game architecture. Independent of any production game.
 
-## Start
+## Active campaign: autonomous 3D graphics
+
+The original interactive experiments are complete and retained as a baseline. The new [graphics showcase roadmap](docs/graphics-roadmap.md) prioritizes cinematic self-running demos, scripted cameras, deterministic capture and CI artifacts, with no required player input. The first milestone is the capture harness; no new 3D demos are claimed yet.
+
+## Original laboratory commands
 
 On Linux with Nix flakes enabled:
 
