@@ -131,3 +131,8 @@
   :description "G01 autonomous architectural lighting demonstration"
   :depends-on ("lisp-game-lab/showcase")
   :components ((:file "experiments/G01-monoliths/main")))
+
+(asdf:defsystem "lisp-game-lab/materials"
+ :description "G02 metallic, ceramic and matte material comparison"
+ :depends-on ("lisp-game-lab/showcase")
+ :components ((:file "experiments/G02-materials/main")))

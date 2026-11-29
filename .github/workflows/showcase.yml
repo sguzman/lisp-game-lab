@@ -53,3 +53,19 @@ jobs:
           name: g01-monoliths
           path: build/showcase/g01/
           if-no-files-found: warn
+      - name: Render Material Atelier
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build/showcase/g02
+          timeout 180s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' nix develop .#ci -c env XDG_SESSION_TYPE=x11 make materials-smoke 2>&1 | tee build/showcase/g02/render.log
+          test -s build/showcase/g02/manifest.sexp
+          test -s build/showcase/g02/frame-000000.png
+          test -s build/showcase/g02/frame-000120.png
+          test -s build/showcase/g02/frame-000239.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g02-material-atelier
+          path: build/showcase/g02/
+          if-no-files-found: warn

@@ -5,7 +5,7 @@
 /* Separate ABI: primitive graphics operations only, no scene policy. */
 static RenderTexture2D target;
 
-int showcase_abi(void) { return 2; }
+int showcase_abi(void) { return 3; }
 
 int showcase_open(int width, int height, const char *title, int fps) {
     InitWindow(width, height, title);
@@ -100,6 +100,10 @@ int showcase_capture(const char *path) {
 typedef struct {
     Shader shader;
     int time_location;
+    int metallic_location;
+    int roughness_location;
+    int color_location;
+    int camera_location;
 } ShowcaseShader;
 
 void *showcase_load_shader(const char *vertex, const char *fragment) {
@@ -117,6 +121,10 @@ void *showcase_load_shader(const char *vertex, const char *fragment) {
     }
     handle->shader = shader;
     handle->time_location = time_location;
+    handle->metallic_location = GetShaderLocation(shader, "materialMetallic");
+    handle->roughness_location = GetShaderLocation(shader, "materialRoughness");
+    handle->color_location = GetShaderLocation(shader, "materialColor");
+    handle->camera_location = GetShaderLocation(shader, "cameraPosition");
     return handle;
 }
 
@@ -133,3 +141,16 @@ void showcase_shader_begin(void *ptr, float time) {
 }
 
 void showcase_shader_end(void) { EndShaderMode(); }
+
+void showcase_material(void *ptr, float metallic, float roughness,
+                       float r, float g, float b, float cx, float cy, float cz) {
+    ShowcaseShader *h = ptr;
+    float color[3] = {r,g,b}, camera[3] = {cx,cy,cz};
+    if (h->metallic_location >= 0) SetShaderValue(h->shader,h->metallic_location,&metallic,SHADER_UNIFORM_FLOAT);
+    if (h->roughness_location >= 0) SetShaderValue(h->shader,h->roughness_location,&roughness,SHADER_UNIFORM_FLOAT);
+    if (h->color_location >= 0) SetShaderValue(h->shader,h->color_location,color,SHADER_UNIFORM_VEC3);
+    if (h->camera_location >= 0) SetShaderValue(h->shader,h->camera_location,camera,SHADER_UNIFORM_VEC3);
+}
+void showcase_sphere(float x,float y,float z,float radius,int rings,int slices) {
+    DrawSphereEx((Vector3){x,y,z},radius,rings,slices,WHITE);
+}

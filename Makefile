@@ -129,3 +129,9 @@ monoliths: $(SHOWCASE_SHIM)
 
 monoliths-smoke: $(SHOWCASE_SHIM)
 	LAB_DEMO=g01 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" LAB_FRAMES=240 LAB_WIDTH=960 LAB_HEIGHT=540 LAB_UNCAPPED=1 $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
+
+.PHONY: materials materials-smoke
+materials: $(SHOWCASE_SHIM)
+	LAB_DEMO=g02 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
+materials-smoke: $(SHOWCASE_SHIM)
+	LAB_DEMO=g02 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" LAB_FRAMES=240 LAB_WIDTH=960 LAB_HEIGHT=540 LAB_UNCAPPED=1 $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp

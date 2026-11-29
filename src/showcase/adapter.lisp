@@ -3,7 +3,7 @@
   (:export #:load-bridge #:open-window #:close-window #:should-close
            #:begin-frame #:camera #:cube #:end-3d #:draw-text
            #:end-frame #:capture #:load-shader #:unload-shader
-           #:begin-shader #:end-shader))
+           #:begin-shader #:end-shader #:material #:sphere))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -32,7 +32,7 @@
 
 (defun load-bridge (path)
   (sb-alien:load-shared-object (truename path))
-  (assert (= 2 (abi))))
+  (assert (= 3 (abi))))
 
 (defun open-window (width height title fps)
   (unless (= 1 (%open width height title fps))
@@ -70,3 +70,11 @@
 
 (defun begin-shader (handle time)
   (%begin-shader handle (coerce time 'single-float)))
+
+(sb-alien:define-alien-routine ("showcase_material" material) sb-alien:void
+ (handle sb-alien:system-area-pointer) (metallic sb-alien:float) (roughness sb-alien:float)
+ (r sb-alien:float) (g sb-alien:float) (b sb-alien:float)
+ (cx sb-alien:float) (cy sb-alien:float) (cz sb-alien:float))
+(sb-alien:define-alien-routine ("showcase_sphere" sphere) sb-alien:void
+ (x sb-alien:float) (y sb-alien:float) (z sb-alien:float)
+ (radius sb-alien:float) (rings sb-alien:int) (slices sb-alien:int))
