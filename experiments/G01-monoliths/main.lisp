@@ -45,7 +45,8 @@
                          (dolist (side '(-1 1))
                            (box (* side 3.3) 0.03 0 0.09 0.07 24 +cyan+)
                            (box (* side 7.5) 0.03 0 0.06 0.07 25 +pink+)
-                           (loop for (_, h) in layout
+                           (loop for entry in layout
+                                 for h = (second entry)
                                  for i from -3
                                  for z = (* i 3.3)
                                  do (tower (* side 5.4) z
