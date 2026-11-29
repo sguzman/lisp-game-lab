@@ -54,7 +54,8 @@ jobs:
           path: build/showcase/g01/
           if-no-files-found: warn
       - name: Compile Material Atelier
-        run: nix develop -c make materials-test\n      - name: Render Material Atelier
+        run: nix develop -c make materials-test
+      - name: Render Material Atelier
         shell: bash
         run: |
           set -o pipefail
