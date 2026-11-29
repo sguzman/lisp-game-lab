@@ -122,3 +122,10 @@ showcase: $(SHOWCASE_SHIM)
 
 showcase-smoke: $(SHOWCASE_SHIM)
 	LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" LAB_FRAMES=60 LAB_WIDTH=640 LAB_HEIGHT=360 LAB_UNCAPPED=1 $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
+
+.PHONY: monoliths monoliths-smoke
+monoliths: $(SHOWCASE_SHIM)
+	LAB_DEMO=g01 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
+
+monoliths-smoke: $(SHOWCASE_SHIM)
+	LAB_DEMO=g01 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" LAB_FRAMES=240 LAB_WIDTH=960 LAB_HEIGHT=540 LAB_UNCAPPED=1 $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp

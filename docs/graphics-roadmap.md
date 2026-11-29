@@ -44,4 +44,4 @@ Approved direction (2026-11-29): impressive, self-running 3D demonstrations, not
 
 ## Resume
 
-First unfinished work: G00. Inspect the existing FFI adapter and CI workflows, choose a small isolated capture architecture, implement it and verify CI artifacts before building G01. Record evidence in docs/status.md. Campaign 1 is complete; do not reopen its individual manual gates.
+G00 accepted in Linux software-rendering CI, with downloaded captures visually inspected. First unfinished work: G01; initial implementation committed, verify CI and inspect captured frames before proceeding. Record evidence in docs/status.md. Campaign 1 is complete; do not reopen its individual manual gates.

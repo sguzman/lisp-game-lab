@@ -1,10 +1,11 @@
 #include <raylib.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 /* Separate ABI: primitive graphics operations only, no scene policy. */
 static RenderTexture2D target;
 
-int showcase_abi(void) { return 1; }
+int showcase_abi(void) { return 2; }
 
 int showcase_open(int width, int height, const char *title, int fps) {
     InitWindow(width, height, title);
@@ -95,3 +96,40 @@ int showcase_capture(const char *path) {
     UnloadImage(decoded);
     return distinct_from_first >= 64 ? 1 : 0;
 }
+
+typedef struct {
+    Shader shader;
+    int time_location;
+} ShowcaseShader;
+
+void *showcase_load_shader(const char *vertex, const char *fragment) {
+    Shader shader = LoadShader(vertex, fragment);
+    if (!IsShaderValid(shader)) return NULL;
+    int time_location = GetShaderLocation(shader, "sceneTime");
+    if (time_location < 0) {
+        UnloadShader(shader);
+        return NULL;
+    }
+    ShowcaseShader *handle = malloc(sizeof(*handle));
+    if (!handle) {
+        UnloadShader(shader);
+        return NULL;
+    }
+    handle->shader = shader;
+    handle->time_location = time_location;
+    return handle;
+}
+
+void showcase_unload_shader(void *ptr) {
+    ShowcaseShader *handle = ptr;
+    UnloadShader(handle->shader);
+    free(handle);
+}
+
+void showcase_shader_begin(void *ptr, float time) {
+    ShowcaseShader *handle = ptr;
+    SetShaderValue(handle->shader, handle->time_location, &time, SHADER_UNIFORM_FLOAT);
+    BeginShaderMode(handle->shader);
+}
+
+void showcase_shader_end(void) { EndShaderMode(); }

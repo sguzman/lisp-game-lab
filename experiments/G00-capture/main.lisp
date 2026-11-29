@@ -34,7 +34,12 @@
       bytes)))
 
 (defun run (bridge &key (frames 600) (width 960) (height 540)
-                       (seed 42) (fps 60) (output #p"build/showcase/g00/"))
+                       (seed 42) (fps 60) (output #p"build/showcase/g00/")
+                       (demo :g00) (title "G00 | Capture calibration")
+                       (setup (lambda () nil)) (teardown (lambda (state) (declare (ignore state))))
+                       (renderer (lambda (frame layout state)
+                                   (declare (ignore state))
+                                   (render-fixture frame layout))))
   (check-type frames (integer 1 36000))
   (check-type width (integer 1 4096))
   (check-type height (integer 1 4096))
@@ -55,15 +60,18 @@
       (when (probe-file path) (delete-file path)))
     (lab.raylib:with-graphics-float-environment
       (lab.showcase.adapter:load-bridge bridge)
-      (lab.showcase.adapter:open-window width height "G00 | Capture calibration" fps)
+      (lab.showcase.adapter:open-window width height title fps)
       (unwind-protect
-           (loop for frame below frames
-                 until (not (zerop (lab.showcase.adapter:should-close)))
-                 do (render-fixture frame layout)
-                    (let ((index (position frame indices)))
-                      (when index
-                        (lab.showcase.adapter:capture (nth index paths))))
-                    (incf completed))
+           (let ((state (funcall setup)))
+             (unwind-protect
+                  (loop for frame below frames
+                        until (not (zerop (lab.showcase.adapter:should-close)))
+                        do (funcall renderer frame layout state)
+                           (let ((index (position frame indices)))
+                             (when index
+                               (lab.showcase.adapter:capture (nth index paths))))
+                           (incf completed))
+               (funcall teardown state)))
         (lab.showcase.adapter:close-window)))
     (unless (= completed frames)
       (error "Capture interrupted: ~D of ~D frames." completed frames))
@@ -73,7 +81,7 @@
     (let ((elapsed (/ (- (get-internal-real-time) start)
                       (float internal-time-units-per-second 1d0))))
       (with-open-file (stream manifest :direction :output :if-exists :error)
-        (write (list :demo :g00 :backend :raylib :renderer-log "render.log"
+        (write (list :demo demo :backend :raylib :renderer-log "render.log"
                      :width width :height height :seed seed
                      :simulation-hz 60 :frame-cap fps :frames completed
                      :captures indices :elapsed-seconds elapsed
@@ -81,5 +89,5 @@
                      :status :complete)
                :stream stream :pretty t)
         (terpri stream))
-      (format t "~&G00: ~D frames, ~D validated PNGs, ~,3F seconds.~%"
-              completed (length paths) elapsed))))
+      (format t "~&~A: ~D frames, ~D validated PNGs, ~,3F seconds.~%"
+              demo completed (length paths) elapsed))))

@@ -126,3 +126,8 @@
   :serial t
   :components ((:file "src/showcase/adapter")
                (:file "experiments/G00-capture/main")))
+
+(asdf:defsystem "lisp-game-lab/monoliths"
+  :description "G01 autonomous architectural lighting demonstration"
+  :depends-on ("lisp-game-lab/showcase")
+  :components ((:file "experiments/G01-monoliths/main")))

@@ -2,7 +2,8 @@
   (:use #:cl)
   (:export #:load-bridge #:open-window #:close-window #:should-close
            #:begin-frame #:camera #:cube #:end-3d #:draw-text
-           #:end-frame #:capture))
+           #:end-frame #:capture #:load-shader #:unload-shader
+           #:begin-shader #:end-shader))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -31,7 +32,7 @@
 
 (defun load-bridge (path)
   (sb-alien:load-shared-object (truename path))
-  (assert (= 1 (abi))))
+  (assert (= 2 (abi))))
 
 (defun open-window (width height title fps)
   (unless (= 1 (%open width height title fps))
@@ -50,3 +51,22 @@
 (defun capture (path)
   (unless (= 1 (%capture (namestring path)))
     (error "Capture failed decode, size or pixel sanity checks: ~A" path)))
+
+(sb-alien:define-alien-routine ("showcase_load_shader" %load-shader)
+    sb-alien:system-area-pointer
+  (vertex sb-alien:c-string) (fragment sb-alien:c-string))
+(sb-alien:define-alien-routine ("showcase_unload_shader" unload-shader) sb-alien:void
+  (handle sb-alien:system-area-pointer))
+(sb-alien:define-alien-routine ("showcase_shader_begin" %begin-shader) sb-alien:void
+  (handle sb-alien:system-area-pointer) (time sb-alien:float))
+(sb-alien:define-alien-routine ("showcase_shader_end" end-shader) sb-alien:void)
+
+(defun load-shader (vertex fragment)
+  (let ((handle (%load-shader (namestring (truename vertex))
+                              (namestring (truename fragment)))))
+    (when (zerop (sb-sys:sap-int handle))
+      (error "Showcase shader failed to load or required uniform missing."))
+    handle))
+
+(defun begin-shader (handle time)
+  (%begin-shader handle (coerce time 'single-float)))

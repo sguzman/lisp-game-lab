@@ -25,3 +25,5 @@ Keep the small baseline adapter for the present experiments. The upstream bindin
 ## Campaign 2 capture decision (2026-11-29)
 
 The existing successful narrow native-binding trial and its limitations remain applicable. For G00 choose a separate minimal SB-ALIEN ABI shim: six-component camera, cube, offscreen target, text, capture, and window lifetime. This avoids altering the original ABI 6, changing the lockfile, or requiring a broader dependency graph before basic capture works. Raylib itself implements GPU operations; Lisp owns scene policy. PNG round-trip validation is adapter I/O. Reassess established binding coverage before adding shader/model/instancing families; do not turn the new shim into an unrestricted duplicate of Raylib. This decision is not a measured performance comparison.
+
+G01 extends only the independent showcase ABI (v2) with a minimal shader load/unload/begin/end adapter and a single float uniform. The broader binding decision remains provisional; no dependency changes or native scene policy. Shader validity is checked by required uniform presence to reject default-shader fallback.
