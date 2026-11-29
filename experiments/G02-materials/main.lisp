@@ -15,11 +15,11 @@
 (defun render-scene (frame materials shader)
  (let* ((time (lab.showcase.core:frame-time frame))
         (angle (+ 0.5d0 (* 0.16d0 time)))
-        (camera (list (* 16d0 (cos angle)) 9d0 (* 16d0 (sin angle)))))
+        (camera (list (* 22d0 (cos angle)) 11d0 (* 22d0 (sin angle)))))
   (lab.showcase.adapter:begin-frame 9 12 23)
   (unwind-protect
    (progn
-    (lab.showcase.adapter:camera camera '(0 1.3 0) 42)
+    (lab.showcase.adapter:camera camera '(0 1.3 0) 48)
     (unwind-protect
      (progn
       (box 0 -0.28 0 24 0.5 12 '(31 38 58))
@@ -29,18 +29,16 @@
             for x = (* (- index 2.5) 3.25)
             do (box x 0.05 0 2.35 0.62 2.35 '(43 53 78))
                (box x 0.38 0 2.15 0.12 2.15 '(87 101 139)))
-      (lab.showcase.adapter:begin-shader shader time)
-      (unwind-protect
-       (loop for material in materials for index from 0
-             for x = (* (- index 2.5) 3.25)
-             for color = (getf material :color)
-             for bob = (* 0.12d0 (sin (+ (* time 1.3d0) index)))
-             do (lab.showcase.adapter:material shader
+      (lab.showcase.adapter:shader-time shader time)
+      (loop for material in materials for index from 0
+            for x = (* (- index 2.5) 3.25)
+            for color = (getf material :color)
+            for bob = (* 0.12d0 (sin (+ (* time 1.3d0) index)))
+            do (lab.showcase.adapter:material shader
                  (getf material :metallic) (getf material :roughness)
                  (first color) (second color) (third color)
                  (first camera) (second camera) (third camera))
-                (lab.showcase.adapter:sphere x (+ 1.55 bob) 0 1.02 40 64))
-       (lab.showcase.adapter:end-shader)))
+               (lab.showcase.adapter:sphere shader x (+ 1.55 bob) 0 1.02))
      (lab.showcase.adapter:end-3d))
     (lab.showcase.adapter:draw-text "02 / MATERIAL ATELIER" 22 20 24 235 240 255)
     (lab.showcase.adapter:draw-text "METALLIC   ROUGHNESS   SPECULAR RESPONSE" 22 49 13 130 153 195)

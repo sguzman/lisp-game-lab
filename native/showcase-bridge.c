@@ -4,8 +4,10 @@
 
 /* Separate ABI: primitive graphics operations only, no scene policy. */
 static RenderTexture2D target;
+static Model material_sphere;
+static int material_sphere_ready = 0;
 
-int showcase_abi(void) { return 3; }
+int showcase_abi(void) { return 4; }
 
 int showcase_open(int width, int height, const char *title, int fps) {
     InitWindow(width, height, title);
@@ -15,11 +17,22 @@ int showcase_open(int width, int height, const char *title, int fps) {
         CloseWindow();
         return 0;
     }
+    material_sphere = LoadModelFromMesh(GenMeshSphere(1.0f, 40, 64));
+    if (material_sphere.meshCount < 1 || material_sphere.materialCount < 1) {
+        UnloadRenderTexture(target);
+        CloseWindow();
+        return 0;
+    }
+    material_sphere_ready = 1;
     SetTargetFPS(fps);
     return 1;
 }
 
 void showcase_close(void) {
+    if (material_sphere_ready) {
+        UnloadModel(material_sphere);
+        material_sphere_ready = 0;
+    }
     UnloadRenderTexture(target);
     CloseWindow();
 }
@@ -110,7 +123,10 @@ void *showcase_load_shader(const char *vertex, const char *fragment) {
     Shader shader = LoadShader(vertex, fragment);
     if (!IsShaderValid(shader)) return NULL;
     int time_location = GetShaderLocation(shader, "sceneTime");
-    if (time_location < 0) {
+    if (time_location < 0 || GetShaderLocation(shader, "materialMetallic") < 0 ||
+        GetShaderLocation(shader, "materialRoughness") < 0 ||
+        GetShaderLocation(shader, "materialColor") < 0 ||
+        GetShaderLocation(shader, "cameraPosition") < 0) {
         UnloadShader(shader);
         return NULL;
     }
@@ -142,6 +158,11 @@ void showcase_shader_begin(void *ptr, float time) {
 
 void showcase_shader_end(void) { EndShaderMode(); }
 
+void showcase_shader_time(void *ptr, float time) {
+    ShowcaseShader *handle = ptr;
+    SetShaderValue(handle->shader, handle->time_location, &time, SHADER_UNIFORM_FLOAT);
+}
+
 void showcase_material(void *ptr, float metallic, float roughness,
                        float r, float g, float b, float cx, float cy, float cz) {
     ShowcaseShader *h = ptr;
@@ -151,6 +172,10 @@ void showcase_material(void *ptr, float metallic, float roughness,
     if (h->color_location >= 0) SetShaderValue(h->shader,h->color_location,color,SHADER_UNIFORM_VEC3);
     if (h->camera_location >= 0) SetShaderValue(h->shader,h->camera_location,camera,SHADER_UNIFORM_VEC3);
 }
-void showcase_sphere(float x,float y,float z,float radius,int rings,int slices) {
-    DrawSphereEx((Vector3){x,y,z},radius,rings,slices,WHITE);
+void showcase_sphere(void *ptr, float x, float y, float z, float radius) {
+    ShowcaseShader *handle = ptr;
+    if (!material_sphere_ready) return;
+    /* DrawModel uploads matModel and matNormal, unlike the immediate sphere helper. */
+    material_sphere.materials[0].shader = handle->shader;
+    DrawModel(material_sphere, (Vector3){x,y,z}, radius, WHITE);
 }
