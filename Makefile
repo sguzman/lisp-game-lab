@@ -135,3 +135,7 @@ materials: $(SHOWCASE_SHIM)
 	LAB_DEMO=g02 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
 materials-smoke: $(SHOWCASE_SHIM)
 	LAB_DEMO=g02 LAB_SHOWCASE_BRIDGE="$(abspath $(SHOWCASE_SHIM))" LAB_FRAMES=240 LAB_WIDTH=960 LAB_HEIGHT=540 LAB_UNCAPPED=1 $(SBCL) --noinform --non-interactive --load scripts/showcase.lisp
+
+.PHONY: materials-test
+materials-test:
+	$(SBCL) --noinform --non-interactive --eval '(require :asdf)' --eval '(asdf:load-asd (truename "lisp-game-lab.asd"))' --eval '(asdf:load-system "lisp-game-lab/materials")'

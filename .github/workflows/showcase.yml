@@ -53,7 +53,7 @@ jobs:
           name: g01-monoliths
           path: build/showcase/g01/
           if-no-files-found: warn
-      - name: Render Material Atelier
+      - name: Compile Material Atelier\n        run: nix develop -c make materials-test\n      - name: Render Material Atelier
         shell: bash
         run: |
           set -o pipefail

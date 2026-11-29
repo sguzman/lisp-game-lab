@@ -25,15 +25,18 @@
       (box 0 -0.28 0 24 0.5 12 '(31 38 58))
       (loop for x from -10 to 10 by 2 do (box x -0.015 0 0.018 0.02 11 '(48 61 86)))
       (loop for z from -5 to 5 by 2 do (box 0 -0.014 z 21 0.02 0.018 '(48 61 86)))
+      (loop for material in materials for index from 0
+            for x = (* (- index 2.5) 3.25)
+            do (declare (ignore material))
+               (box x 0.05 0 2.35 0.62 2.35 '(43 53 78))
+               (box x 0.38 0 2.15 0.12 2.15 '(87 101 139)))
       (lab.showcase.adapter:begin-shader shader time)
       (unwind-protect
        (loop for material in materials for index from 0
              for x = (* (- index 2.5) 3.25)
              for color = (getf material :color)
              for bob = (* 0.12d0 (sin (+ (* time 1.3d0) index)))
-             do (box x 0.05 0 2.35 0.62 2.35 '(43 53 78))
-                (box x 0.38 0 2.15 0.12 2.15 '(87 101 139))
-                (lab.showcase.adapter:material shader
+             do (lab.showcase.adapter:material shader
                  (getf material :metallic) (getf material :roughness)
                  (first color) (second color) (third color)
                  (first camera) (second camera) (third camera))
@@ -49,7 +52,7 @@
 
 (defun run (bridge &rest options)
  (apply #'lab.showcase:run bridge :demo :g02 :title "G02 | Material Atelier"
-        :output #p"build/showcase/g02/"
+        :output #p"build/showcase/g02/" :scene-data +materials+
         :setup (lambda () (lab.showcase.adapter:load-shader
                             #p"assets/showcase/g02/material.vert"
                             #p"assets/showcase/g02/material.frag"))
