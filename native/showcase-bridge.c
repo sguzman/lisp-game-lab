@@ -194,6 +194,21 @@ void *showcase_shadow_load_shader(const char *vertex, const char *fragment) {
     return handle;
 }
 
+/* Fail fast if the driver silently substitutes a fallback shader or
+ * optimizes away a required receiver uniform. */
+int showcase_shadow_validate(void *ptr, int receiver) {
+    if (!ptr) return 0;
+    ShowcaseShader *handle = ptr;
+    if (!IsShaderValid(handle->shader)) return 0;
+    if (receiver) {
+        return GetShaderLocation(handle->shader, "shadowMap") >= 0 &&
+               GetShaderLocation(handle->shader, "lightViewProjection") >= 0 &&
+               GetShaderLocation(handle->shader, "lightDirection") >= 0 &&
+               GetShaderLocation(handle->shader, "shadowBias") >= 0;
+    }
+    return GetShaderLocation(handle->shader, "mvp") >= 0;
+}
+
 /* Bind the color-encoded depth pass as a sampler for G03's receiver shader.
  * The shadow render target must exist and not be active while sampling. */
 int showcase_shadow_bind(void *ptr) {
