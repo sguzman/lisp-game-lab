@@ -48,7 +48,7 @@
           ci = pkgs.mkShell {
             packages = with pkgs; [
               sbcl raylib pkg-config gnumake stdenv.cc emacs-nox
-              mesa.llvmpipeHook
+              mesa.llvmpipeHook glslang
             ];
           };
         });
