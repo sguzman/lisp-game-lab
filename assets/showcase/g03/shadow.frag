@@ -6,6 +6,7 @@ in vec4 fragVertexColor;
 uniform sampler2D shadowMap;
 uniform vec3 lightDirection;
 uniform float shadowBias;
+uniform vec3 materialColor;
 out vec4 finalColor;
 float visibility(vec3 normal) {
     vec3 p = lightClip.xyz / lightClip.w * 0.5 + 0.5;
@@ -25,5 +26,5 @@ void main() {
     float diffuse = max(dot(n, normalize(lightDirection)), 0.0);
     vec3 ambient = vec3(0.19, 0.23, 0.32);
     vec3 sunlight = vec3(1.0, 0.84, 0.62);
-    finalColor = vec4(fragVertexColor.rgb * (ambient + sunlight * diffuse * visibility(n)), fragVertexColor.a);
+    finalColor = vec4(materialColor * (ambient + sunlight * diffuse * visibility(n)), fragVertexColor.a);
 }
