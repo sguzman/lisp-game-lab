@@ -38,3 +38,12 @@
   (assert (search "lab.showcase.adapter:shadow-cube" runner))
   (assert (not (search "(draw-architecture boxes)" runner))))
 (format t "~&G03 two-pass shader dispatch checks passed.~%")
+
+;; Depth encoding/decoding must remain paired across the two shaders.
+(let ((depth (uiop:read-file-string "assets/showcase/g03/depth.frag"))
+      (receiver (uiop:read-file-string "assets/showcase/g03/shadow.frag")))
+  (assert (search "65536.0" depth))
+  (assert (search "decodeDepth(texture(shadowMap" receiver))
+  (assert (search "1.0 / 65536.0" receiver))
+  (assert (not (search "p.y = 1.0 - p.y" receiver))))
+(format t "~&G03 packed-depth shader contracts passed.~%")
