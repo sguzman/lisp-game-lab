@@ -238,7 +238,7 @@ int showcase_shadow_light(void *ptr, float x, float y, float z, float bias) {
     if (matrix_location < 0 || direction_location < 0 || bias_location < 0) return 0;
     Vector3 light = {x, y, z};
     Matrix view = MatrixLookAt(light, (Vector3){0, 1, 0}, (Vector3){0, 1, 0});
-    Matrix projection = MatrixPerspective(75.0 * DEG2RAD, 1.0, 0.01, 100.0);
+    Matrix projection = MatrixPerspective(75.0 * DEG2RAD, 1.0, RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
     Matrix light_matrix = MatrixMultiply(view, projection);
     Vector3 direction = Vector3Normalize(light);
     float direction_data[3] = {direction.x, direction.y, direction.z};
