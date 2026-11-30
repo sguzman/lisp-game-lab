@@ -1,0 +1,50 @@
+(defpackage #:lab.shadows
+  (:use #:cl)
+  (:export #:run))
+(in-package #:lab.shadows)
+
+(defun draw-architecture (boxes)
+  (dolist (entry boxes)
+    (destructuring-bind (position dimensions color) entry
+      (lab.showcase.adapter:cube position dimensions color))))
+
+(defun render-scene (frame boxes state)
+  (declare (ignore state))
+  (let* ((time (lab.showcase.core:frame-time frame))
+         (sun (lab.shadows.scene:light-position time))
+         (camera (list (* 27d0 (cos (+ 0.7d0 (* time 0.06d0))))
+                       13d0
+                       (* 27d0 (sin (+ 0.7d0 (* time 0.06d0)))))))
+    ;; First pass: render the same architecture from the moving light.
+    (lab.showcase.adapter:shadow-begin)
+    (unwind-protect
+         (progn
+           (lab.showcase.adapter:camera sun '(0 1 0) 75)
+           (unwind-protect (draw-architecture boxes)
+             (lab.showcase.adapter:end-3d)))
+      (lab.showcase.adapter:shadow-end))
+    ;; Second pass: camera-facing image. The shadow sampler and receiver
+    ;; shader are not yet applied to cubes; this is an integration fixture.
+    (lab.showcase.adapter:begin-frame 11 14 25)
+    (unwind-protect
+         (progn
+           (lab.showcase.adapter:camera camera '(0 3 0) 55)
+           (unwind-protect (draw-architecture boxes)
+             (lab.showcase.adapter:end-3d))
+           (lab.showcase.adapter:draw-text "03 / LIGHT AND SHADOW CATHEDRAL"
+                                           22 20 22 235 240 255))
+      (lab.showcase.adapter:end-frame))))
+
+(defun run (bridge &rest options)
+  (apply #'lab.showcase:run bridge :demo :g03
+         :title "G03 | Light and Shadow Cathedral"
+         :output #p"build/showcase/g03/"
+         :scene-data (lab.shadows.scene:geometry)
+         :setup (lambda ()
+                  (lab.showcase.adapter:shadow-create 1024)
+                  t)
+         :teardown (lambda (state)
+                     (declare (ignore state))
+                     (lab.showcase.adapter:shadow-destroy))
+         :renderer #'render-scene
+         options))
