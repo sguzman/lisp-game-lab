@@ -8,6 +8,9 @@ uniform vec3 lightDirection;
 uniform float shadowBias;
 uniform vec3 materialColor;
 out vec4 finalColor;
+float decodeDepth(vec3 packedDepth) {
+    return dot(packedDepth, vec3(1.0, 1.0 / 256.0, 1.0 / 65536.0));
+}
 float visibility(vec3 normal) {
     vec3 p = lightClip.xyz / lightClip.w * 0.5 + 0.5;
     if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0)))) return 1.0;
@@ -16,7 +19,7 @@ float visibility(vec3 normal) {
     float lit = 0.0;
     for (int x = -1; x <= 1; ++x)
         for (int y = -1; y <= 1; ++y)
-            lit += p.z - bias <= texture(shadowMap, p.xy + vec2(x,y)*texel).r ? 1.0 : 0.0;
+            lit += p.z - bias <= decodeDepth(texture(shadowMap, p.xy + vec2(x,y)*texel).rgb) ? 1.0 : 0.0;
     return lit / 9.0;
 }
 void main() {
