@@ -57,10 +57,17 @@
                                 (lab.showcase.adapter:shadow-load-shader
                                  #p"assets/showcase/g03/depth.vert"
                                  #p"assets/showcase/g03/depth.frag"))
-                          (list depth
-                                (lab.showcase.adapter:shadow-load-shader
-                                 #p"assets/showcase/g03/shadow.vert"
-                                 #p"assets/showcase/g03/shadow.frag")))
+                          (lab.showcase.adapter:shadow-validate depth nil)
+                          (let ((receiver (lab.showcase.adapter:shadow-load-shader
+                                           #p"assets/showcase/g03/shadow.vert"
+                                           #p"assets/showcase/g03/shadow.frag")))
+                            (handler-case
+                                (progn
+                                  (lab.showcase.adapter:shadow-validate receiver t)
+                                  (list depth receiver))
+                              (error (condition)
+                                (lab.showcase.adapter:unload-shader receiver)
+                                (error condition)))))
                       (error (condition)
                         (when depth (lab.showcase.adapter:unload-shader depth))
                         (lab.showcase.adapter:shadow-destroy)
