@@ -204,6 +204,13 @@ int showcase_shadow_bind(void *ptr) {
     return 1;
 }
 
+/* G03: shader mode without G02-specific time uniforms. */
+void showcase_shadow_shader_begin(void *ptr) {
+    if (!ptr) return;
+    ShowcaseShader *handle = ptr;
+    BeginShaderMode(handle->shader);
+}
+
 void showcase_unload_shader(void *ptr) {
     ShowcaseShader *handle = ptr;
     if (material_sphere_ready && material_sphere.materials[0].shader.id == handle->shader.id)
