@@ -174,6 +174,36 @@ void *showcase_load_shader(const char *vertex, const char *fragment) {
     return handle;
 }
 
+/* G03 shaders do not require G02's sceneTime uniform. Keep the
+ * existing G02 loader strict; this entry point has a separate contract. */
+void *showcase_shadow_load_shader(const char *vertex, const char *fragment) {
+    Shader shader = LoadShader(vertex, fragment);
+    if (!IsShaderValid(shader)) return NULL;
+    ShowcaseShader *handle = calloc(1, sizeof(*handle));
+    if (!handle) {
+        UnloadShader(shader);
+        return NULL;
+    }
+    handle->shader = shader;
+    handle->time_location = -1;
+    handle->metallic_location = -1;
+    handle->roughness_location = -1;
+    handle->color_location = -1;
+    handle->camera_location = -1;
+    return handle;
+}
+
+/* Bind the color-encoded depth pass as a sampler for G03's receiver shader.
+ * The shadow render target must exist and not be active while sampling. */
+int showcase_shadow_bind(void *ptr) {
+    if (!ptr || !shadow_target_ready) return 0;
+    ShowcaseShader *handle = ptr;
+    int location = GetShaderLocation(handle->shader, "shadowMap");
+    if (location < 0) return 0;
+    SetShaderValueTexture(handle->shader, location, shadow_target.texture);
+    return 1;
+}
+
 void showcase_unload_shader(void *ptr) {
     ShowcaseShader *handle = ptr;
     if (material_sphere_ready && material_sphere.materials[0].shader.id == handle->shader.id)
