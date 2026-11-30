@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include <raymath.h>
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -209,6 +210,27 @@ void showcase_shadow_shader_begin(void *ptr) {
     if (!ptr) return;
     ShowcaseShader *handle = ptr;
     BeginShaderMode(handle->shader);
+}
+
+/* Configure the receiver shader from the same light camera as the
+ * depth pass. MatrixMultiply(view, projection) follows raylib's convention. */
+int showcase_shadow_light(void *ptr, float x, float y, float z, float bias) {
+    if (!ptr) return 0;
+    ShowcaseShader *handle = ptr;
+    int matrix_location = GetShaderLocation(handle->shader, "lightViewProjection");
+    int direction_location = GetShaderLocation(handle->shader, "lightDirection");
+    int bias_location = GetShaderLocation(handle->shader, "shadowBias");
+    if (matrix_location < 0 || direction_location < 0 || bias_location < 0) return 0;
+    Vector3 light = {x, y, z};
+    Matrix view = MatrixLookAt(light, (Vector3){0, 1, 0}, (Vector3){0, 1, 0});
+    Matrix projection = MatrixPerspective(75.0 * DEG2RAD, 1.0, 0.01, 100.0);
+    Matrix light_matrix = MatrixMultiply(view, projection);
+    Vector3 direction = Vector3Normalize(light);
+    float direction_data[3] = {direction.x, direction.y, direction.z};
+    SetShaderValueMatrix(handle->shader, matrix_location, light_matrix);
+    SetShaderValue(handle->shader, direction_location, direction_data, SHADER_UNIFORM_VEC3);
+    SetShaderValue(handle->shader, bias_location, &bias, SHADER_UNIFORM_FLOAT);
+    return 1;
 }
 
 void showcase_unload_shader(void *ptr) {
