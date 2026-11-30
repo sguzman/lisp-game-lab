@@ -9,7 +9,6 @@
       (lab.showcase.adapter:cube position dimensions color))))
 
 (defun render-scene (frame boxes state)
-  (declare (ignore state))
   (let* ((time (lab.showcase.core:frame-time frame))
          (sun (lab.shadows.scene:light-position time))
          (camera (list (* 27d0 (cos (+ 0.7d0 (* time 0.06d0))))
@@ -20,7 +19,11 @@
     (unwind-protect
          (progn
            (lab.showcase.adapter:camera sun '(0 1 0) 75)
-           (unwind-protect (draw-architecture boxes)
+           (unwind-protect
+                (progn
+                  (lab.showcase.adapter:shadow-shader-begin state)
+                  (unwind-protect (draw-architecture boxes)
+                    (lab.showcase.adapter:end-shader)))
              (lab.showcase.adapter:end-3d)))
       (lab.showcase.adapter:shadow-end))
     ;; Second pass: camera-facing image. The shadow sampler and receiver
@@ -42,9 +45,11 @@
          :scene-data (lab.shadows.scene:geometry)
          :setup (lambda ()
                   (lab.showcase.adapter:shadow-create 1024)
-                  t)
+                  (lab.showcase.adapter:shadow-load-shader
+                   #p"assets/showcase/g03/depth.vert"
+                   #p"assets/showcase/g03/depth.frag"))
          :teardown (lambda (state)
-                     (declare (ignore state))
+                     (when state (lab.showcase.adapter:unload-shader state))
                      (lab.showcase.adapter:shadow-destroy))
          :renderer #'render-scene
          options))
