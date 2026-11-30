@@ -136,3 +136,10 @@
  :description "G02 metallic, ceramic and matte material comparison"
  :depends-on ("lisp-game-lab/showcase")
  :components ((:file "experiments/G02-materials/main")))
+
+(asdf:defsystem "lisp-game-lab/shadows"
+ :description "G03 deterministic two-pass cathedral showcase"
+ :depends-on ("lisp-game-lab/showcase")
+ :serial t
+ :components ((:file "experiments/G03-shadows/scene")
+              (:file "experiments/G03-shadows/main")))
