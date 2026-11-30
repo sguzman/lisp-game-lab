@@ -9,12 +9,12 @@ uniform mat4 lightViewProjection;
 out vec3 worldPosition;
 out vec3 worldNormal;
 out vec4 lightClip;
-out vec4 vertexColorOut;
+out vec4 fragVertexColor;
 void main() {
     vec4 world = matModel * vec4(vertexPosition, 1.0);
     worldPosition = world.xyz;
     worldNormal = normalize((matNormal * vec4(vertexNormal, 0.0)).xyz);
     lightClip = lightViewProjection * world;
-    vertexColorOut = vertexColor;
+    fragVertexColor = vertexColor;
     gl_Position = mvp * vec4(vertexPosition, 1.0);
 }
