@@ -3,10 +3,10 @@
   (:export #:run))
 (in-package #:lab.shadows)
 
-(defun draw-architecture (boxes)
+(defun draw-architecture (boxes shader)
   (dolist (entry boxes)
     (destructuring-bind (position dimensions color) entry
-      (lab.showcase.adapter:cube position dimensions color))))
+      (lab.showcase.adapter:shadow-cube shader position dimensions color))))
 
 (defun render-scene (frame boxes state)
   (let* ((time (lab.showcase.core:frame-time frame))
@@ -22,7 +22,7 @@
            (unwind-protect
                 (progn
                   (lab.showcase.adapter:shadow-shader-begin (first state))
-                  (unwind-protect (draw-architecture boxes)
+                  (unwind-protect (draw-architecture boxes (second state))
                     (lab.showcase.adapter:end-shader)))
              (lab.showcase.adapter:end-3d)))
       (lab.showcase.adapter:shadow-end))
