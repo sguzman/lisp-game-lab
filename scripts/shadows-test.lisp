@@ -30,3 +30,11 @@
       (assert (search needle source) ()
               "G03 shader contract missing ~S in ~A" needle path))))
 (format t "~&G03 shader source contracts passed.~%")
+
+;; Ensure both passes use their own shader handle and mesh path.
+(let ((runner (uiop:read-file-string "experiments/G03-shadows/main.lisp")))
+  (assert (search "(draw-architecture boxes (first state))" runner))
+  (assert (search "(draw-architecture boxes (second state))" runner))
+  (assert (search "lab.showcase.adapter:shadow-cube" runner))
+  (assert (not (search "(draw-architecture boxes)" runner))))
+(format t "~&G03 two-pass shader dispatch checks passed.~%")
