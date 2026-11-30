@@ -6,7 +6,7 @@
            #:begin-shader #:end-shader #:shader-time #:material #:sphere
            #:shadow-create #:shadow-destroy #:shadow-begin #:shadow-end
            #:shadow-load-shader #:shadow-bind #:shadow-shader-begin
-           #:shadow-light))
+           #:shadow-light #:shadow-validate))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -140,3 +140,11 @@
                                (coerce z 'single-float)
                                (coerce bias 'single-float)))
       (error "G03 light-space uniforms unavailable."))))
+
+(sb-alien:define-alien-routine ("showcase_shadow_validate" %shadow-validate)
+    sb-alien:int (handle sb-alien:system-area-pointer) (receiver sb-alien:int))
+
+(defun shadow-validate (handle receiver)
+  (unless (= 1 (%shadow-validate handle (if receiver 1 0)))
+    (error "G03 ~A shader lacks required active uniforms."
+           (if receiver "receiver" "depth"))))
