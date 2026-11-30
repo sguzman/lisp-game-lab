@@ -22,7 +22,7 @@
            (unwind-protect
                 (progn
                   (lab.showcase.adapter:shadow-shader-begin (first state))
-                  (unwind-protect (draw-architecture boxes (second state))
+                  (unwind-protect (draw-architecture boxes (first state))
                     (lab.showcase.adapter:end-shader)))
              (lab.showcase.adapter:end-3d)))
       (lab.showcase.adapter:shadow-end))
@@ -36,7 +36,7 @@
                   (lab.showcase.adapter:shadow-light (second state) sun 0.002)
                   (lab.showcase.adapter:shadow-bind (second state))
                   (lab.showcase.adapter:shadow-shader-begin (second state))
-                  (unwind-protect (draw-architecture boxes)
+                  (unwind-protect (draw-architecture boxes (second state))
                     (lab.showcase.adapter:end-shader)))
              (lab.showcase.adapter:end-3d))
            (lab.showcase.adapter:draw-text "03 / LIGHT AND SHADOW CATHEDRAL"
