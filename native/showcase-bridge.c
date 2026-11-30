@@ -4,6 +4,8 @@
 
 /* Separate ABI: primitive graphics operations only, no scene policy. */
 static RenderTexture2D target;
+static RenderTexture2D shadow_target;
+static int shadow_target_ready = 0;
 static Model material_sphere;
 static Shader material_default_shader;
 static int material_sphere_ready = 0;
@@ -30,7 +32,36 @@ int showcase_open(int width, int height, const char *title, int fps) {
     return 1;
 }
 
+/* Shadow map is an independently owned render target. A failed allocation leaves
+ * the existing showcase render target untouched. */
+int showcase_shadow_create(int size) {
+    if (size < 64 || size > 4096 || shadow_target_ready) return 0;
+    shadow_target = LoadRenderTexture(size, size);
+    if (!IsRenderTextureValid(shadow_target)) return 0;
+    shadow_target_ready = 1;
+    return 1;
+}
+
+void showcase_shadow_destroy(void) {
+    if (shadow_target_ready) {
+        UnloadRenderTexture(shadow_target);
+        shadow_target_ready = 0;
+    }
+}
+
+int showcase_shadow_begin(void) {
+    if (!shadow_target_ready) return 0;
+    BeginTextureMode(shadow_target);
+    ClearBackground(WHITE);
+    return 1;
+}
+
+void showcase_shadow_end(void) {
+    if (shadow_target_ready) EndTextureMode();
+}
+
 void showcase_close(void) {
+    showcase_shadow_destroy();
     if (material_sphere_ready) {
         UnloadModel(material_sphere);
         material_sphere_ready = 0;
