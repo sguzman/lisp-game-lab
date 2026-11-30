@@ -18,3 +18,15 @@
   (assert (not (equal light-0 light-1)))
   (assert (equal light-0 (lab.shadows.scene:light-position 0d0)))
   (format t "~&G03 scene headless checks passed (~D boxes).~%" (length boxes)))
+
+;; Static shader contracts catch missing declarations before graphics QA.
+(dolist (entry '(("assets/showcase/g03/depth.vert" "uniform mat4 mvp")
+                 ("assets/showcase/g03/depth.frag" "gl_FragCoord.z")
+                 ("assets/showcase/g03/shadow.vert" "lightViewProjection")
+                 ("assets/showcase/g03/shadow.frag" "uniform sampler2D shadowMap")
+                 ("assets/showcase/g03/shadow.frag" "shadowBias")))
+  (destructuring-bind (path needle) entry
+    (let ((source (uiop:read-file-string path)))
+      (assert (search needle source) ()
+              "G03 shader contract missing ~S in ~A" needle path))))
+(format t "~&G03 shader source contracts passed.~%")
