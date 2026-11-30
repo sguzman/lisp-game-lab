@@ -1,0 +1,33 @@
+name: G03 shadow cathedral
+
+on:
+  push:
+    paths:
+      - 'native/showcase-bridge.c'
+      - 'src/showcase/**'
+      - 'experiments/G03-shadows/**'
+      - 'assets/showcase/g03/**'
+      - 'scripts/shadows-test.lisp'
+      - 'lisp-game-lab.asd'
+      - 'Makefile'
+      - '.github/workflows/g03-shadows.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Headless cathedral geometry tests
+        run: nix develop .#ci -c make shadows-test
+      - name: Compile and render G03 under software OpenGL
+        run: |
+          nix develop .#ci -c bash -c 'set -e; command -v xvfb-run >/dev/null || { echo "xvfb-run missing in ci shell"; exit 1; }; LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make shadows-smoke'
+      - name: Upload G03 captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g03-captures
+          path: build/showcase/g03/
+          if-no-files-found: ignore
