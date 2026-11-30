@@ -5,7 +5,7 @@
            #:end-frame #:capture #:load-shader #:unload-shader
            #:begin-shader #:end-shader #:shader-time #:material #:sphere
            #:shadow-create #:shadow-destroy #:shadow-begin #:shadow-end
-           #:shadow-load-shader #:shadow-bind))
+           #:shadow-load-shader #:shadow-bind #:shadow-shader-begin))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -122,3 +122,6 @@
 (defun shadow-bind (handle)
   (unless (= 1 (%shadow-bind handle))
     (error "G03 shadow sampler binding failed.")))
+
+(sb-alien:define-alien-routine ("showcase_shadow_shader_begin" shadow-shader-begin)
+    sb-alien:void (handle sb-alien:system-area-pointer))
