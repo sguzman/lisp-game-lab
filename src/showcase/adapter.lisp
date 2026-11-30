@@ -5,7 +5,8 @@
            #:end-frame #:capture #:load-shader #:unload-shader
            #:begin-shader #:end-shader #:shader-time #:material #:sphere
            #:shadow-create #:shadow-destroy #:shadow-begin #:shadow-end
-           #:shadow-load-shader #:shadow-bind #:shadow-shader-begin))
+           #:shadow-load-shader #:shadow-bind #:shadow-shader-begin
+           #:shadow-light))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -125,3 +126,17 @@
 
 (sb-alien:define-alien-routine ("showcase_shadow_shader_begin" shadow-shader-begin)
     sb-alien:void (handle sb-alien:system-area-pointer))
+
+(sb-alien:define-alien-routine ("showcase_shadow_light" %shadow-light) sb-alien:int
+  (handle sb-alien:system-area-pointer)
+  (x sb-alien:float) (y sb-alien:float) (z sb-alien:float)
+  (bias sb-alien:float))
+
+(defun shadow-light (handle position bias)
+  (destructuring-bind (x y z) position
+    (unless (= 1 (%shadow-light handle
+                               (coerce x 'single-float)
+                               (coerce y 'single-float)
+                               (coerce z 'single-float)
+                               (coerce bias 'single-float)))
+      (error "G03 light-space uniforms unavailable."))))
