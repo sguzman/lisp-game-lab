@@ -6,7 +6,7 @@
            #:begin-shader #:end-shader #:shader-time #:material #:sphere
            #:shadow-create #:shadow-destroy #:shadow-begin #:shadow-end
            #:shadow-load-shader #:shadow-bind #:shadow-shader-begin
-           #:shadow-light #:shadow-validate))
+           #:shadow-light #:shadow-validate #:shadow-cube))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -148,3 +148,15 @@
   (unless (= 1 (%shadow-validate handle (if receiver 1 0)))
     (error "G03 ~A shader lacks required active uniforms."
            (if receiver "receiver" "depth"))))
+
+(sb-alien:define-alien-routine ("showcase_shadow_cube" %shadow-cube) sb-alien:void
+  (handle sb-alien:system-area-pointer)
+  (x sb-alien:float) (y sb-alien:float) (z sb-alien:float)
+  (w sb-alien:float) (h sb-alien:float) (d sb-alien:float)
+  (r sb-alien:int) (g sb-alien:int) (b sb-alien:int))
+
+(defun shadow-cube (handle position dimensions color)
+  (apply #'%shadow-cube handle
+         (append (mapcar (lambda (n) (coerce n 'single-float))
+                         (append position dimensions))
+                 color)))
