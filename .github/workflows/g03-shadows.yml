@@ -31,6 +31,10 @@ jobs:
       - name: Compile and render G03 under software OpenGL
         run: |
           nix develop .#ci -c bash -c 'set -e; command -v xvfb-run >/dev/null || { echo "xvfb-run missing in ci shell"; exit 1; }; LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make shadows-smoke'
+          test -s build/showcase/g03/manifest.sexp
+          test -s build/showcase/g03/frame-000000.png
+          test -s build/showcase/g03/frame-000120.png
+          test -s build/showcase/g03/frame-000239.png
       - name: Upload G03 captures
         if: always()
         uses: actions/upload-artifact@v4
