@@ -10,6 +10,8 @@ on:
       - 'scripts/shadows-test.lisp'
       - 'lisp-game-lab.asd'
       - 'Makefile'
+      - 'flake.nix'
+      - 'flake.lock'
       - '.github/workflows/g03-shadows.yml'
   workflow_dispatch:
 
@@ -19,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
+      - name: Compile all G03 GLSL shader stages
+        run: |
+          nix develop .#ci -c bash -c 'set -e; for shader in assets/showcase/g03/*.vert; do glslangValidator -S vert "$shader"; done; for shader in assets/showcase/g03/*.frag; do glslangValidator -S frag "$shader"; done'
       - name: Headless cathedral geometry tests
         run: nix develop .#ci -c make shadows-test
       - name: Install virtual display
