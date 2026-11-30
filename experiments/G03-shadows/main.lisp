@@ -21,18 +21,23 @@
            (lab.showcase.adapter:camera sun '(0 1 0) 75)
            (unwind-protect
                 (progn
-                  (lab.showcase.adapter:shadow-shader-begin state)
+                  (lab.showcase.adapter:shadow-shader-begin (first state))
                   (unwind-protect (draw-architecture boxes)
                     (lab.showcase.adapter:end-shader)))
              (lab.showcase.adapter:end-3d)))
       (lab.showcase.adapter:shadow-end))
-    ;; Second pass: camera-facing image. The shadow sampler and receiver
-    ;; shader are not yet applied to cubes; this is an integration fixture.
+    ;; Second pass: camera-facing geometry samples the color-encoded depth map.
     (lab.showcase.adapter:begin-frame 11 14 25)
     (unwind-protect
          (progn
            (lab.showcase.adapter:camera camera '(0 3 0) 55)
-           (unwind-protect (draw-architecture boxes)
+           (unwind-protect
+                (progn
+                  (lab.showcase.adapter:shadow-light (second state) sun 0.002)
+                  (lab.showcase.adapter:shadow-bind (second state))
+                  (lab.showcase.adapter:shadow-shader-begin (second state))
+                  (unwind-protect (draw-architecture boxes)
+                    (lab.showcase.adapter:end-shader)))
              (lab.showcase.adapter:end-3d))
            (lab.showcase.adapter:draw-text "03 / LIGHT AND SHADOW CATHEDRAL"
                                            22 20 22 235 240 255))
@@ -45,11 +50,20 @@
          :scene-data (lab.shadows.scene:geometry)
          :setup (lambda ()
                   (lab.showcase.adapter:shadow-create 1024)
-                  (lab.showcase.adapter:shadow-load-shader
-                   #p"assets/showcase/g03/depth.vert"
-                   #p"assets/showcase/g03/depth.frag"))
+                  (let ((depth (lab.showcase.adapter:shadow-load-shader
+                                #p"assets/showcase/g03/depth.vert"
+                                #p"assets/showcase/g03/depth.frag")))
+                    (handler-case
+                        (list depth
+                              (lab.showcase.adapter:shadow-load-shader
+                               #p"assets/showcase/g03/shadow.vert"
+                               #p"assets/showcase/g03/shadow.frag"))
+                      (error (condition)
+                        (lab.showcase.adapter:unload-shader depth)
+                        (error condition)))))
          :teardown (lambda (state)
-                     (when state (lab.showcase.adapter:unload-shader state))
+                     (dolist (shader state)
+                       (lab.showcase.adapter:unload-shader shader))
                      (lab.showcase.adapter:shadow-destroy))
          :renderer #'render-scene
          options))
