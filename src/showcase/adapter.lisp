@@ -3,7 +3,8 @@
   (:export #:load-bridge #:open-window #:close-window #:should-close
            #:begin-frame #:camera #:cube #:end-3d #:draw-text
            #:end-frame #:capture #:load-shader #:unload-shader
-           #:begin-shader #:end-shader #:shader-time #:material #:sphere))
+           #:begin-shader #:end-shader #:shader-time #:material #:sphere
+           #:shadow-create #:shadow-destroy #:shadow-begin #:shadow-end))
 (in-package #:lab.showcase.adapter)
 
 (sb-alien:define-alien-routine ("showcase_abi" abi) sb-alien:int)
@@ -88,3 +89,18 @@
   (apply #'%material handle (mapcar (lambda (n) (coerce n 'single-float)) values)))
 (defun sphere (handle &rest values)
   (apply #'%sphere handle (mapcar (lambda (n) (coerce n 'single-float)) values)))
+
+;; G03 shadow render-target lifecycle. Begin/end must be paired on the window thread.
+(sb-alien:define-alien-routine ("showcase_shadow_create" %shadow-create) sb-alien:int
+  (size sb-alien:int))
+(sb-alien:define-alien-routine ("showcase_shadow_destroy" shadow-destroy) sb-alien:void)
+(sb-alien:define-alien-routine ("showcase_shadow_begin" %shadow-begin) sb-alien:int)
+(sb-alien:define-alien-routine ("showcase_shadow_end" shadow-end) sb-alien:void)
+
+(defun shadow-create (size)
+  (unless (= 1 (%shadow-create size))
+    (error "Shadow render target initialization failed (size ~A)." size)))
+
+(defun shadow-begin ()
+  (unless (= 1 (%shadow-begin))
+    (error "Shadow render target not initialized.")))
