@@ -12,8 +12,6 @@ float visibility(vec3 normal) {
     vec3 p = lightClip.xyz / lightClip.w * 0.5 + 0.5;
     if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0)))) return 1.0;
     float bias = max(shadowBias * (1.0 - dot(normal, normalize(lightDirection))), shadowBias * 0.2);
-    // Raylib render textures have inverted vertical texture coordinates.
-    p.y = 1.0 - p.y;
     vec2 texel = 1.0 / vec2(textureSize(shadowMap, 0));
     float lit = 0.0;
     for (int x = -1; x <= 1; ++x)
