@@ -336,3 +336,7 @@ Graphics run 46308173083 and regression 46308173044 failed at source style check
 ## G02 verification
 
 Commit 71040f8: graphics 46312602582, regression 46312602464 and distribution 46312602579 all passed. Artifact 15330023652 contains three PNGs, manifest and log. Frame 120 visually inspected: six differently colored spheres with distinct highlights, pedestals, grid and readable HUD. Limitations: small subjects, labels not aligned with spheres, stylized rather than physically based shading. G02 functional baseline verified; next G03 Light and Shadow Cathedral. Hardware GPU remains unverified.
+
+## G02 local visual acceptance — 2026-11-29
+
+User supplied a screenshot of Material Atelier and accepted the result. Local headless checks passed; ordinary Nix shell graphical startup failed at EGL initialization for G01 and G02. The existing `nix develop .#ci -c env XDG_SESSION_TYPE=x11 make materials` workaround successfully displayed G02. Hardware acceleration and the precise EGL root cause remain unverified. User authorized continuing the showcase campaign without blocking on GPU integration. Next: G03 shadow mapping; no additional local QA required for G02.
