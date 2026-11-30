@@ -50,16 +50,20 @@
          :scene-data (lab.shadows.scene:geometry)
          :setup (lambda ()
                   (lab.showcase.adapter:shadow-create 1024)
-                  (let ((depth (lab.showcase.adapter:shadow-load-shader
-                                #p"assets/showcase/g03/depth.vert"
-                                #p"assets/showcase/g03/depth.frag")))
+                  (let ((depth nil))
                     (handler-case
-                        (list depth
-                              (lab.showcase.adapter:shadow-load-shader
-                               #p"assets/showcase/g03/shadow.vert"
-                               #p"assets/showcase/g03/shadow.frag"))
+                        (progn
+                          (setf depth
+                                (lab.showcase.adapter:shadow-load-shader
+                                 #p"assets/showcase/g03/depth.vert"
+                                 #p"assets/showcase/g03/depth.frag"))
+                          (list depth
+                                (lab.showcase.adapter:shadow-load-shader
+                                 #p"assets/showcase/g03/shadow.vert"
+                                 #p"assets/showcase/g03/shadow.frag")))
                       (error (condition)
-                        (lab.showcase.adapter:unload-shader depth)
+                        (when depth (lab.showcase.adapter:unload-shader depth))
+                        (lab.showcase.adapter:shadow-destroy)
                         (error condition)))))
          :teardown (lambda (state)
                      (dolist (shader state)
