@@ -9,6 +9,9 @@ static RenderTexture2D target;
 static RenderTexture2D shadow_target;
 static int shadow_target_ready = 0;
 static Model material_sphere;
+static Model shadow_cube_model;
+static Shader shadow_cube_default_shader;
+static int shadow_cube_ready = 0;
 static Shader material_default_shader;
 static int material_sphere_ready = 0;
 
@@ -30,6 +33,16 @@ int showcase_open(int width, int height, const char *title, int fps) {
     }
     material_default_shader = material_sphere.materials[0].shader;
     material_sphere_ready = 1;
+    shadow_cube_model = LoadModelFromMesh(GenMeshCube(1.0f, 1.0f, 1.0f));
+    if (shadow_cube_model.meshCount < 1 || shadow_cube_model.materialCount < 1) {
+        UnloadModel(material_sphere);
+        material_sphere_ready = 0;
+        UnloadRenderTexture(target);
+        CloseWindow();
+        return 0;
+    }
+    shadow_cube_default_shader = shadow_cube_model.materials[0].shader;
+    shadow_cube_ready = 1;
     SetTargetFPS(fps);
     return 1;
 }
@@ -64,6 +77,10 @@ void showcase_shadow_end(void) {
 
 void showcase_close(void) {
     showcase_shadow_destroy();
+    if (shadow_cube_ready) {
+        UnloadModel(shadow_cube_model);
+        shadow_cube_ready = 0;
+    }
     if (material_sphere_ready) {
         UnloadModel(material_sphere);
         material_sphere_ready = 0;
@@ -221,6 +238,22 @@ int showcase_shadow_bind(void *ptr) {
     return 1;
 }
 
+/* G03 draws a mesh rather than raylib's immediate-mode DrawCube:
+ * DrawModelEx supplies matModel, matNormal and vertex normals. */
+void showcase_shadow_cube(void *ptr, float x, float y, float z,
+                          float w, float h, float d, int r, int g, int b) {
+    if (!ptr || !shadow_cube_ready) return;
+    ShowcaseShader *handle = ptr;
+    shadow_cube_model.materials[0].shader = handle->shader;
+    int color_location = GetShaderLocation(handle->shader, "materialColor");
+    if (color_location >= 0) {
+        float color[3] = {r/255.0f, g/255.0f, b/255.0f};
+        SetShaderValue(handle->shader, color_location, color, SHADER_UNIFORM_VEC3);
+    }
+    DrawModelEx(shadow_cube_model, (Vector3){x,y,z},
+                (Vector3){0,1,0}, 0.0f, (Vector3){w,h,d}, WHITE);
+}
+
 /* G03: shader mode without G02-specific time uniforms. */
 void showcase_shadow_shader_begin(void *ptr) {
     if (!ptr) return;
@@ -251,6 +284,8 @@ int showcase_shadow_light(void *ptr, float x, float y, float z, float bias) {
 
 void showcase_unload_shader(void *ptr) {
     ShowcaseShader *handle = ptr;
+    if (shadow_cube_ready && shadow_cube_model.materials[0].shader.id == handle->shader.id)
+        shadow_cube_model.materials[0].shader = shadow_cube_default_shader;
     if (material_sphere_ready && material_sphere.materials[0].shader.id == handle->shader.id)
         material_sphere.materials[0].shader = material_default_shader;
     UnloadShader(handle->shader);
