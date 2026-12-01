@@ -44,4 +44,4 @@ Approved direction (2026-11-29): impressive, self-running 3D demonstrations, not
 
 ## Resume
 
-G00 accepted in Linux software-rendering CI, with downloaded captures visually inspected. First unfinished work: G01; initial implementation committed, verify CI and inspect captured frames before proceeding. Record evidence in docs/status.md. Campaign 1 is complete; do not reopen its individual manual gates.
+G00 accepted in Linux software-rendering CI. G01 and G02 implementations are present; their later acceptance evidence must be recovered before claiming completion in this ledger. G03 is implemented with separate depth and receiver passes, mesh-based geometry, packed depth, PCF, and a dedicated CI workflow. Latest known G03 implementation/CI checkpoint: `5ea6d36`. Compilation, runtime captures and shadow correctness remain unverified. Next: obtain actual G03 CI logs and captures, fix failures, and record evidence before advancing to G04. See [status](status.md). Campaign 1 remains complete; do not reopen its manual gates.
