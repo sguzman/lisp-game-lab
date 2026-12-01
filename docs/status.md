@@ -1,5 +1,21 @@
 # Current state
 
+## Active checkpoint — 2026-12-01
+
+Resume G03, not campaign 1 or G01 implementation. The architectural bootstrap is established; ordinary iteration can proceed without redesign. The current evidence ledger is:
+
+| Demo | State |
+| --- | --- |
+| G00 | Accepted; historical run and capture evidence below |
+| G01 | Implementation present; later acceptance evidence not yet recovered |
+| G02 | Implementation present; later acceptance evidence not yet recovered |
+| G03 | Implementation committed; compilation and rendering unverified |
+| G04–G15 | Roadmap only |
+
+G03 checkpoint: [5ea6d36](https://github.com/sguzman/lisp-game-lab/commit/5ea6d3602fb420e7ca67095e8d4187664a0f7630). Native mesh drawing supplies model/normal transforms; separate shader handles are used for depth and receiver passes; RGB-packed depth and PCF are implemented. Dedicated workflow: [G03 Actions](https://github.com/sguzman/lisp-game-lab/actions/workflows/g03-shadows.yml). It requires GLSL compilation, Lisp tests, native build, bounded software rendering and three captures. Earlier connector searches returned no commit statuses or PR-triggered runs; this is not evidence that push workflows failed or never ran. Obtain actual run/job evidence before declaring success. Do not infer correct shadows from nonuniform PNGs alone. Preserve the Nix lock and campaign 1 baseline.
+
+Next: retrieve G03 push-workflow logs and artifacts; fix concrete rendering/build failures, inspect captures and persist evidence. Do not add more speculative CI scaffolding in lieu of running tests. Human visual review remains deferred until a verified batch exists.
+
 ## Active campaign — autonomous graphics (2026-11-29)
 
 User redirected the lab toward polished, self-running 3D demos with no mandatory input. Campaign 1 is complete and retained below as historical evidence. Campaign 2 roadmap: [graphics showcase](graphics-roadmap.md). G00 is verified and accepted: [Graphics showcase run 46297835479](https://github.com/sguzman/lisp-game-lab/actions/runs/46297835479), job 141455742305, commit 6ce030f. Linux Mesa llvmpipe LLVM 21.1.8, 60 frames, three decoded nonuniform 640x360 PNGs (0, 30, 59), 0.291 seconds total including capture and setup, not a GPU benchmark. Downloaded artifact 15324792274 and inspected frames 30 and 59; visible correctly oriented text, perspective/occlusion, colored geometry, and changed camera framing. Calibration quality is intentionally basic. G01 now has initial code: seeded architectural scene, orbit, moving accent lights, GLSL 330 derivative-normal shading and fog, shared bounded runner and a separate CI capture. No bloom, real shadows, or PBR claimed. [Graphics run 46298981119](https://github.com/sguzman/lisp-game-lab/actions/runs/46298981119), job 141459289593: G00 regression passed (60 frames, 3 PNGs); G01 failed at Lisp read time because a comma was mistakenly used in LOOP destructuring. No G01 frames rendered. Corrected to ordinary iteration with SECOND and added an explicit headless ASDF scene compilation gate before opening a display. Retry pending; shader and runtime verification still outstanding. Next inspect CI and actual G01 frames; correct visual or functional failures before moving to G02. No manual QA requested. Keep the existing Nix lock and software-rendering CI path; hardware acceleration remains unverified. The old stop instructions and local QA commands below refer only to campaign 1.
