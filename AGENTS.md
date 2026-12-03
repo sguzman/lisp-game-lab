@@ -19,3 +19,7 @@ This repository is a standalone Common Lisp game-development laboratory. Follow 
 ## Campaign 2 override (2026-11-29)
 
 Follow docs/graphics-roadmap.md for the active campaign. All new showcase demos must run without user input, support bounded deterministic capture, and generate CI evidence. No repeated manual input sequences, multi-terminal QA or requests to manually reproduce automated gates. Prefer batched inspection of rendered artifacts; preserve the original experiments as regressions. Keep visual quality and honest renderer/backend reporting explicit. Do not automate interactions with ChatGPT or require such automation for lab work.
+
+## Local execution handoff (2026-12-03)
+
+The active mission is G03–G15. Read [docs/local-codex-handoff.md](docs/local-codex-handoff.md) for the exact resume point, local commands, autonomy boundaries, profiling protocol and stop conditions. Follow it together with the graphics roadmap; it supersedes stale historical resume/stop instructions for campaign 1. Work locally and validate real execution before claiming success. Keep notes and coherent commits as you proceed; do not require remote CI to iterate. Preserve local user changes, the pinned environment and the working software-rendering fallback. No unauthorized host configuration changes.
