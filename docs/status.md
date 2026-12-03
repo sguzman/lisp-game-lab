@@ -1,20 +1,22 @@
 # Current state
 
-## Active checkpoint — 2026-12-01
+## Active checkpoint — 2026-12-03
 
-Resume G03, not campaign 1 or G01 implementation. The architectural bootstrap is established; ordinary iteration can proceed without redesign. The current evidence ledger is:
+Local Codex handoff: [local-codex-handoff.md](local-codex-handoff.md). Continue G03–G15 locally; campaign 1 is accepted and remains a regression baseline.
 
-| Demo | State |
+| Demo | Current evidence |
 | --- | --- |
-| G00 | Accepted; historical run and capture evidence below |
-| G01 | Implementation present; later acceptance evidence not yet recovered |
-| G02 | Implementation present; later acceptance evidence not yet recovered |
-| G03 | Implementation committed; compilation and rendering unverified |
-| G04–G15 | Roadmap only |
+| G00 | Accepted; historical CI and visual evidence below |
+| G01 | Rendering passed in run 46312602582; separate visual acceptance not established |
+| G02 | CI passed, frame inspected, user accepted locally on November 29 |
+| G03 | Implementation committed; compilation/rendering and correct shadows unverified |
+| G04–G15 | Planned |
 
-G03 checkpoint: [5ea6d36](https://github.com/sguzman/lisp-game-lab/commit/5ea6d3602fb420e7ca67095e8d4187664a0f7630). Native mesh drawing supplies model/normal transforms; separate shader handles are used for depth and receiver passes; RGB-packed depth and PCF are implemented. Dedicated workflow: [G03 Actions](https://github.com/sguzman/lisp-game-lab/actions/workflows/g03-shadows.yml). It requires GLSL compilation, Lisp tests, native build, bounded software rendering and three captures. Earlier connector searches returned no commit statuses or PR-triggered runs; this is not evidence that push workflows failed or never ran. Obtain actual run/job evidence before declaring success. Do not infer correct shadows from nonuniform PNGs alone. Preserve the Nix lock and campaign 1 baseline.
+Recovered [graphics run 46312602582](https://github.com/sguzman/lisp-game-lab/actions/runs/46312602582), job 141502183716: capture, Neon Monoliths rendering, Material Atelier compilation and rendering all succeeded. G02 acceptance is documented further below. Do not repeat G02 manual QA.
 
-Next: retrieve G03 push-workflow logs and artifacts; fix concrete rendering/build failures, inspect captures and persist evidence. Do not add more speculative CI scaffolding in lieu of running tests. Human visual review remains deferred until a verified batch exists.
+G03 checkpoint: [5ea6d36](https://github.com/sguzman/lisp-game-lab/commit/5ea6d3602fb420e7ca67095e8d4187664a0f7630). Mesh-based geometry, distinct depth/receiver handles, RGB-packed depth and PCF are implemented, not yet verified by actual execution. Dedicated [G03 workflow](https://github.com/sguzman/lisp-game-lab/actions/workflows/g03-shadows.yml) exists; previous connector lookups could not establish push-workflow outcomes. Next: run local regression and G03 smoke, inspect actual captures and renderer logs, correct concrete failures, profile/optimize using comparable trials, persist findings, then advance to G04. Hardware acceleration remains unverified; known fallback is the CI Nix shell with X11/llvmpipe. Preserve flake.lock and avoid host changes.
+
+The handoff is documentation-only; no new runtime results are claimed.
 
 ## Active campaign — autonomous graphics (2026-11-29)
 
